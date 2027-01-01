@@ -10,6 +10,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>DualWave</AssemblyName>
     <Version>0.3.0</Version>
+    <!-- Keep the EXE product version identical in Git and source archive builds. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms"/>
@@ -21,7 +23,3 @@
     <PackageReference Include="NAudio.Wasapi" Version="3.4.0"/>
   </ItemGroup>
 </Project>
-
-
-
-
