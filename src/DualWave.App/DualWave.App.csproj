@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>DualWave.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DualWave</AssemblyName>
+    <Version>0.3.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms"/>
+    <Using Remove="System.Drawing"/>
+    <Resource Include="DualWave.ico"/>
+    <EmbeddedResource Include="Notices/*.txt" />
+    <ProjectReference Include="../DualWave.Core/DualWave.Core.csproj"/>
+    <PackageReference Include="NAudio.Core" Version="3.4.0"/>
+    <PackageReference Include="NAudio.Wasapi" Version="3.4.0"/>
+  </ItemGroup>
+</Project>
+
+
+
+

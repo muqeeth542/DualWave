@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+publish/
+artifacts/
+*.log
+*.pdb
+*.wixpdb
+*.msi
+*.exe
+*.zip
+.env
+.env.*
+*.pfx
+*.snk

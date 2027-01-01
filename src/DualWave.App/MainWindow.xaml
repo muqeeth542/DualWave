@@ -1,0 +1,252 @@
+<Window x:Class="DualWave.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DualWave" Width="900" Height="650" MinWidth="520" MinHeight="440" WindowStyle="None"
+ WindowStartupLocation="CenterScreen" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14"
+ Loaded="WindowLoaded" Closing="WindowClosing" SizeChanged="ResizeLayout" PreviewKeyDown="Shortcut" UseLayoutRounding="True">
+ <WindowChrome.WindowChrome><WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+ <DockPanel x:Name="Root">
+  <DockPanel DockPanel.Dock="Top" Height="46" LastChildFill="False">
+   <Image Source="DualWave.ico" Width="25" Margin="22,0,9,0"/>
+   <TextBlock Text="DualWave" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+    <Button Style="{StaticResource TitleKey}" Content="&#xE740;" x:Name="MiniBtn" Click="MiniClick" ToolTip="Floating mini-player (Ctrl+5)" AutomationProperties.Name="Toggle mini-player"/>
+    <Button Style="{StaticResource TitleKey}" Content="&#xE921;" x:Name="MinimizeBtn" Click="MinimizeClick" ToolTip="Minimize" AutomationProperties.Name="Minimize"/>
+    <Button Style="{StaticResource TitleKey}" Content="&#xE922;" x:Name="MaximizeBtn" Click="MaximizeClick" ToolTip="Maximize" AutomationProperties.Name="Maximize"/>
+    <Button Style="{StaticResource TitleKey}" Content="&#xE8BB;" x:Name="CloseBtn" Click="CloseClick" ToolTip="Close" AutomationProperties.Name="Close"/>
+   </StackPanel>
+   <Border DockPanel.Dock="Right" Margin="0,0,16,0" Background="{DynamicResource TintA}" CornerRadius="14" Padding="12,4" VerticalAlignment="Center">
+    <TextBlock x:Name="Live" Foreground="{DynamicResource A}" FontSize="12" FontWeight="SemiBold"/>
+   </Border>
+  </DockPanel>
+  <WrapPanel DockPanel.Dock="Top" Margin="20,2,20,6" x:Name="Nav">
+   <Button Content="Dashboard" Tag="0" Click="Navigate" Padding="12,7" Margin="0,0,4,0"/>
+   <Button Content="Sync" Tag="1" Click="Navigate" Padding="12,7" Margin="0,0,4,0"/>
+   <Button Content="Troubleshooting" Tag="2" Click="Navigate" Padding="12,7" Margin="0,0,4,0"/>
+   <Button Content="Settings" Tag="3" Click="Navigate" Padding="12,7" Margin="0,0,4,0"/>
+  </WrapPanel>
+  <Border x:Name="Footer" DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="22,14">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+     <Button Content="_Test both" Click="TestBoth" x:Name="TestBothBtn" Margin="8,0,10,0"/>
+     <Button Content="_Start sharing" Background="#325CDD" Foreground="White" Click="StartClicked" x:Name="StartBtn" Width="140"/>
+     <Button Content="_Stop" Background="#BE354F" Foreground="White" Click="StopClicked" x:Name="StopBtn" Width="140"/>
+    </StackPanel>
+    <TextBlock x:Name="StatusText" Style="{StaticResource Hint}" MaxHeight="66" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
+   </DockPanel>
+  </Border>
+  <StackPanel x:Name="CompactView" DockPanel.Dock="Top" Visibility="Collapsed" Margin="18,0,18,10">
+   <TextBlock x:Name="MiniRoute" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+   <WrapPanel Margin="0,6,0,0">
+    <TextBlock Style="{StaticResource Hint}" Text="{Binding SelectedItem.Name,ElementName=Profiles}"/>
+    <TextBlock Style="{StaticResource Hint}" Text="    ·    "/>
+    <TextBlock Style="{StaticResource Hint}" Text="{Binding Text,ElementName=QueueSummary}"/>
+    <TextBlock Style="{StaticResource Hint}" Text="{Binding Text,ElementName=DelayText,StringFormat='    ·    Delay {0}'}"/>
+   </WrapPanel>
+   <ProgressBar Value="{Binding Value,ElementName=Meter}" Maximum="100" Height="5" Foreground="{DynamicResource B}" Background="{DynamicResource Field}" Margin="0,12,0,6" AutomationProperties.Name="Mirror level"/>
+   <DockPanel>
+    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsChecked,ElementName=MuteBox,Mode=TwoWay}" Content="Mute B" Margin="12,0,0,0"/>
+    <TextBlock Text="{Binding Text,ElementName=GainText}" VerticalAlignment="Center" Width="46"/>
+    <Slider Value="{Binding Value,ElementName=GainSlider,Mode=TwoWay}" Maximum="100" IsSnapToTickEnabled="True" AutomationProperties.Name="Mirror volume"/>
+   </DockPanel>
+   <DockPanel Margin="0,8,0,0">
+    <Button x:Name="MiniAction" DockPanel.Dock="Right" Background="#325CDD" Foreground="White" Click="MiniActionClick" Width="94"/>
+    <TextBlock Style="{StaticResource Hint}" Text="{Binding Text,ElementName=StatusText}" Margin="0,0,10,0" MaxHeight="54" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+  </StackPanel>
+  <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False">
+   <Grid Margin="28,10,28,18" MaxWidth="1100">
+    <StackPanel x:Name="Home">
+     <DockPanel Margin="0,0,0,14">
+      <Button x:Name="RefreshBtn" DockPanel.Dock="Right" Content="_Refresh" Click="RefreshClicked" Padding="13,6"/>
+      <Button x:Name="ProfileBadge" DockPanel.Dock="Right" Tag="1" Click="Navigate" Margin="0,0,10,0" Padding="13,6"/>
+      <TextBlock Text="Audio sharing" FontSize="26" FontWeight="SemiBold"/>
+     </DockPanel>
+     <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="1.3*"/><ColumnDefinition/><ColumnDefinition Width="110"/><ColumnDefinition/><ColumnDefinition Width="1.3*"/></Grid.ColumnDefinitions>
+       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Text="&#xE7F6;" Foreground="{DynamicResource A}" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="A  ·  Direct"/></StackPanel>
+       <Grid Grid.Column="1" Margin="8,0" RenderTransformOrigin=".5,.5"><Grid.RenderTransform><ScaleTransform ScaleX="-1"/></Grid.RenderTransform>
+       <Line X2="100" Stretch="Fill" VerticalAlignment="Center" StrokeThickness="2" Stroke="{DynamicResource A}" StrokeDashArray="3 4" x:Name="LineA"/>
+       <Path Data="M0,0 L6,6 0,12" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Center" Stroke="{DynamicResource A}"/></Grid>
+       <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+        <TextBlock Text="&#xE7F8;" FontFamily="Segoe MDL2 Assets" FontSize="29" HorizontalAlignment="Center"/>
+        <TextBlock Text="System audio" FontWeight="SemiBold" Margin="0,6,0,0"/>
+       </StackPanel>
+       <Grid Grid.Column="3" Margin="8,0" RenderTransformOrigin=".5,.5"><Grid.RenderTransform><ScaleTransform ScaleX="1"/></Grid.RenderTransform>
+       <Line X2="100" Stretch="Fill" VerticalAlignment="Center" StrokeThickness="2" Stroke="{DynamicResource B}" StrokeDashArray="3 4" x:Name="LineB"/>
+       <Path Data="M0,0 L6,6 0,12" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Center" Stroke="{DynamicResource B}"/></Grid>
+       <Grid Grid.Column="4"><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Text="&#xE7F6;" Foreground="{DynamicResource B}" FontFamily="Segoe MDL2 Assets" FontSize="25" HorizontalAlignment="Center"/><TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Text="B  ·  Mirror"/></StackPanel></Grid>
+      </Grid>
+     </Border>
+     <UniformGrid Columns="2" x:Name="Cards">
+     <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+      <StackPanel>
+       <DockPanel>
+        <Border DockPanel.Dock="Left" Background="{DynamicResource TintA}" CornerRadius="10" Width="40" Height="40" Margin="0,0,12,0">
+         <TextBlock Text="A" FontWeight="Bold" Foreground="{DynamicResource A}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="19"/>
+        </Border>
+        <Button DockPanel.Dock="Right" Padding="12,6" Content="Test A" x:Name="TestABtn" Click="TestA"/>
+        <StackPanel><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Heading}" Text="Primary"/><TextBlock x:Name="SourceCharge" Style="{StaticResource Hint}" ToolTip="Battery reported by Windows" Foreground="{DynamicResource A}"/></StackPanel>
+         <TextBlock Style="{StaticResource Hint}" x:Name="SourceState"/>
+        </StackPanel>
+       </DockPanel>
+       <ComboBox x:Name="SourceBox" DisplayMemberPath="Name" SelectionChanged="SelectionChanged" AutomationProperties.Name="Primary audio device" Margin="0,16,0,14" HorizontalAlignment="Stretch" ToolTip="{Binding SelectedItem.Label, RelativeSource={RelativeSource Self}}"/>
+       <DockPanel>
+        <TextBlock x:Name="PrimaryText" DockPanel.Dock="Right" FontWeight="SemiBold" VerticalAlignment="Center" Text="50%"/>
+        <TextBlock Style="{StaticResource Hint}" Text="Windows volume · all apps"/>
+       </DockPanel>
+       <DockPanel Margin="0,3,0,10">
+        <CheckBox DockPanel.Dock="Right" x:Name="PrimaryMute" Content="Mute" AutomationProperties.Name="Mute A in Windows for all apps" Margin="12,0,0,0" Click="PrimaryMuteClick"/>
+        <Slider x:Name="PrimarySlider" Minimum="0" Maximum="100" Value="50" IsSnapToTickEnabled="True" ValueChanged="PrimaryChanged" AutomationProperties.Name="Windows device volume for all apps"/>
+       </DockPanel>
+       <DockPanel>
+        <TextBlock Style="{StaticResource Hint}" Text="Input" Margin="0,0,12,0"/>
+        <ProgressBar x:Name="InputMeter" AutomationProperties.Name="A signal level" Maximum="100" Height="6" Foreground="{DynamicResource A}" Background="{DynamicResource Field}" BorderThickness="0"/>
+       </DockPanel>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}" Margin="8,0,0,0">
+      <StackPanel>
+       <DockPanel>
+        <Border DockPanel.Dock="Left" Background="{DynamicResource TintB}" CornerRadius="10" Width="40" Height="40" Margin="0,0,12,0">
+         <TextBlock Text="B" FontWeight="Bold" Foreground="{DynamicResource B}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="19"/>
+        </Border>
+        <Button DockPanel.Dock="Right" Padding="12,6" Content="Test B" x:Name="TestBBtn" Click="TestB"/>
+        <StackPanel><StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Heading}" Text="Secondary"/><TextBlock x:Name="DestCharge" Style="{StaticResource Hint}" ToolTip="Battery reported by Windows" Foreground="{DynamicResource B}"/></StackPanel>
+         <TextBlock Style="{StaticResource Hint}" x:Name="DestState"/>
+        </StackPanel>
+       </DockPanel>
+       <ComboBox x:Name="DestBox" DisplayMemberPath="Name" SelectionChanged="SelectionChanged" AutomationProperties.Name="Secondary audio device" Margin="0,16,0,14" HorizontalAlignment="Stretch" ToolTip="{Binding SelectedItem.Label, RelativeSource={RelativeSource Self}}"/>
+       <DockPanel>
+        <TextBlock x:Name="GainText" DockPanel.Dock="Right" FontWeight="SemiBold" VerticalAlignment="Center" Text="50%"/>
+        <TextBlock Style="{StaticResource Hint}" Text="Mirror volume · DualWave"/>
+       </DockPanel>
+       <DockPanel Margin="0,3,0,10">
+        <CheckBox DockPanel.Dock="Right" x:Name="MuteBox" Content="Mute" AutomationProperties.Name="Mute B mirror" Margin="12,0,0,0" Checked="MuteChanged" Unchecked="MuteChanged"/>
+        <Slider x:Name="GainSlider" Minimum="0" Maximum="100" Value="50" IsSnapToTickEnabled="True" ValueChanged="GainChanged" AutomationProperties.Name="Secondary mirror volume"/>
+       </DockPanel>
+       <DockPanel>
+        <TextBlock Style="{StaticResource Hint}" Text="Output" Margin="0,0,12,0"/>
+        <ProgressBar x:Name="Meter" AutomationProperties.Name="B signal level" Maximum="100" Height="6" Foreground="{DynamicResource B}" Background="{DynamicResource Field}" BorderThickness="0"/>
+       </DockPanel>
+      </StackPanel>
+     </Border>
+     </UniformGrid>
+     <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="18,12">
+      <DockPanel>
+       <Button Content="Adjust sync  ›" Click="Navigate" Tag="1" DockPanel.Dock="Right" Padding="12,6"/>
+       <StackPanel>
+        <TextBlock FontWeight="SemiBold" Text="Mirror timing"/>
+        <WrapPanel Margin="0,3,0,0">
+         <TextBlock Style="{StaticResource Hint}" Text="{Binding Text,ElementName=DelayText,StringFormat='Added delay  {0}'}"/>
+         <TextBlock Style="{StaticResource Hint}" Text="    ·    "/>
+         <TextBlock Style="{StaticResource Hint}" x:Name="QueueSummary" Text="Queue idle"/>
+        </WrapPanel>
+       </StackPanel>
+      </DockPanel>
+     </Border>
+    </StackPanel>
+    <StackPanel x:Name="SyncPage" Visibility="Collapsed">
+     <DockPanel Margin="0,0,0,14">
+      <TextBlock DockPanel.Dock="Right" Style="{StaticResource Hint}" Text="A plays directly through Windows"/>
+      <TextBlock Text="Synchronization" FontSize="26" FontWeight="SemiBold"/>
+     </DockPanel>
+     <UniformGrid Columns="2" x:Name="TimingCards">
+      <Border Style="{StaticResource Card}" Margin="0,0,8,0"><StackPanel>
+       <TextBlock Style="{StaticResource Heading}" Text="Buffer profile"/>
+       <ComboBox x:Name="Profiles" SelectionChanged="ProfileChanged" AutomationProperties.Name="Buffer profile" Margin="0,10"/>
+       <TextBlock x:Name="ProfileInfo" Style="{StaticResource Hint}"/>
+       <CheckBox x:Name="AdaptiveBox" IsChecked="True" Content="Adaptive buffering + drift control" Margin="0,10,0,3"/>
+       <TextBlock Style="{StaticResource Hint}" Text="Adds headroom after short gaps and adjusts playback speed by up to 0.1%. Stop sharing to switch profiles."/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Card}" Margin="8,0,0,0"><StackPanel>
+       <DockPanel>
+        <TextBlock x:Name="DelayText" Text="0 ms" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{DynamicResource B}" FontSize="18" FontWeight="SemiBold"/>
+        <TextBlock Style="{StaticResource Heading}" Text="Added delay on B"/>
+       </DockPanel>
+       <Slider x:Name="DelaySlider" Maximum="500" LargeChange="10" IsSnapToTickEnabled="True" ValueChanged="DelayChanged" AutomationProperties.Name="Added delay on B in milliseconds" Margin="0,8,0,4"/>
+       <WrapPanel>
+        <Button Content="−5 ms" Tag="-5" Click="Nudge" Padding="10,6"/>
+        <Button Content="+5 ms" Tag="5" Click="Nudge" Margin="6,0" Padding="10,6"/>
+        <Button Content="Reset" Click="ResetDelay" Padding="10,6" Margin="0,0,6,0"/>
+        <Button x:Name="SaveTimingBtn" Click="SaveTiming" Content="Save timing" Padding="10,6" Background="{DynamicResource TintB}" Foreground="{DynamicResource B}"/>
+       </WrapPanel>
+       <TextBlock x:Name="CalibrationLabel" Style="{StaticResource Hint}" Margin="0,10,0,6"/>
+       <TextBlock Style="{StaticResource Hint}" Text="Use Test mirror while sharing. If B is early, add delay. If B is late, use 0 ms and try Low Latency."/>
+      </StackPanel></Border>
+     </UniformGrid>
+     <Border Style="{StaticResource Card}" Margin="0,14,0,0"><StackPanel>
+      <DockPanel>
+       <TextBlock x:Name="StreamState" DockPanel.Dock="Right" Style="{StaticResource Hint}" Text="Idle"/>
+       <TextBlock Style="{StaticResource Heading}" Text="Live buffers"/>
+      </DockPanel>
+      <TextBlock x:Name="TimingText" Foreground="{DynamicResource A}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+      <TextBlock x:Name="MetricsText" Style="{StaticResource Hint}" Margin="0,6,0,0" Text="Start sharing to see software timing. Bluetooth delay is unknown."/>
+      <TextBlock x:Name="AdviceText" Style="{StaticResource Hint}" Margin="0,6,0,0" Text="Bluetooth timing varies. DualWave cannot advance B or delay A."/>
+     </StackPanel></Border>
+    </StackPanel>
+    <StackPanel x:Name="HelpPage" Visibility="Collapsed">
+     <TextBlock Text="Troubleshooting" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16"/>
+     <Border Style="{StaticResource Card}"><StackPanel>
+      <TextBlock Style="{StaticResource Heading}" Text="Missing an output?"/>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,12" Text="Connect both headphones and set A as the Windows default output. Refresh on the dashboard, verify both names and start again. Avoid virtual outputs that feed audio back into A."/>
+      <WrapPanel><Button Content="Bluetooth settings" Click="BluetoothClicked" Margin="0,0,12,0"/><Button Content="Sound settings" Click="SoundClicked"/></WrapPanel>
+     </StackPanel></Border>
+     <Border Style="{StaticResource Card}" Margin="0,12"><StackPanel>
+      <TextBlock Style="{StaticResource Heading}" Text="Silent or skipping audio"/>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,8" Text="Use Test mirror during sharing to hear the actual delay. Before sharing, Test both plays quiet pulses directly for three seconds, independent of mirror volume and mute. Check each output separately. Close apps using a headset microphone if sound quality drops."/>
+      <TextBlock Style="{StaticResource Hint}" Text="Play shared audio through A. Exclusive or protected streams may be unavailable. If B breaks up, stop sharing and choose Stable in Sync. Some radios struggle with two stereo streams."/>
+     </StackPanel></Border>
+     <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+      <TextBlock Style="{StaticResource Heading}" Text="When the sound drifts"/>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Check Sync while playing continuous audio. An occasional recovery after a pause is normal. If recoveries or dropped frames keep rising, try Balanced or Stable. The rate readout in parts per million describes tiny corrections to B, not the measured distance between the two sounds."/>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Save timing remembers B’s delay and adaptive mode separately for each pair and profile. If a device disconnects, optional recovery waits for that exact pair with A as default. Stop cancels the wait."/>
+     </StackPanel></Border>
+     <TextBlock Text="{Binding Text,ElementName=StatusText}" TextWrapping="Wrap"/>
+    </StackPanel>
+    <StackPanel x:Name="SettingsPage" Visibility="Collapsed">
+     <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,16"/>
+     <Border Style="{StaticResource Card}"><StackPanel>
+      <DockPanel>
+       <ComboBox x:Name="Themes" Width="150" DockPanel.Dock="Right" SelectionChanged="ThemeChanged" AutomationProperties.Name="Appearance"/>
+       <TextBlock Style="{StaticResource Heading}" Text="Appearance"/>
+      </DockPanel>
+      <CheckBox x:Name="ReconnectBox" Content="Resume the same pair after a disconnect (2-minute limit)" Margin="0,12,0,0"/>
+      <CheckBox x:Name="ToTray" Content="Hide in the system tray when minimized" Margin="0,10,0,0"/>
+     </StackPanel></Border>
+     <Border Style="{StaticResource Card}" Margin="0,12"><StackPanel x:Name="PresetPanel">
+      <TextBlock Style="{StaticResource Heading}" Text="Device presets"/>
+      <TextBlock Style="{StaticResource Hint}" Margin="0,6" Text="Save the pair, profile, delay and B volume. Saving the same pair and profile updates its preset."/>
+      <ComboBox x:Name="Saved" AutomationProperties.Name="Saved device pairs" DisplayMemberPath="Label" Margin="0,5,0,10"/>
+      <DockPanel Margin="0,0,0,10">
+       <Button DockPanel.Dock="Right" Content="Rename" Click="RenamePair" Margin="10,0,0,0"/>
+       <TextBlock DockPanel.Dock="Left" Style="{StaticResource Hint}" Text="Optional name" Margin="0,0,10,0"/>
+       <TextBox x:Name="PresetName" MaxLength="48" AutomationProperties.Name="Optional preset name"/>
+      </DockPanel>
+      <WrapPanel><Button Content="Save current" Click="SavePair"/><Button Content="Load" Click="LoadPair" Margin="10,0"/><Button Content="Delete" Click="DeletePair"/></WrapPanel>
+     </StackPanel></Border>
+     <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+      <TextBlock Style="{StaticResource Heading}" Text="Windows integration"/>
+      <CheckBox x:Name="GlobalKeys" Content="Enable global keyboard shortcuts" Click="HotkeyClick" Margin="0,10,0,0"/>
+      <TextBlock Style="{StaticResource Hint}" Text="Ctrl+Alt+Shift with S for sharing, M for mute B or D for the mini-player."/>
+      <TextBlock x:Name="HotkeyHelp" Style="{StaticResource Hint}"/>
+      <CheckBox x:Name="StartupBox" Content="Open DualWave at sign-in without starting capture" Click="StartupClick" Margin="0,10,0,0"/>
+      <WrapPanel Margin="0,12,0,6">
+       <Button x:Name="InstallBtn" Content="Install for me" Click="InstallClick" Margin="0,0,8,5"/>
+       <Button Content="Create desktop shortcut" Click="DesktopClick" Margin="0,0,0,5"/>
+      </WrapPanel>
+      <TextBlock x:Name="InstallInfo" Style="{StaticResource Hint}" Text="Optional installation copies this EXE to your local Programs folder and creates a Start menu shortcut. Portable use needs no setup."/>
+     </StackPanel></Border>
+     <TextBlock Style="{StaticResource Hint}" Text="Ctrl+5 toggles the mini-player. Ctrl+1–4 switches pages. Alt+S starts or stops sharing. Esc stops playback or sharing. Double-click the tray icon to restore."/>
+     <TextBlock Style="{StaticResource Hint}" Margin="0,10" Text="DualWave 0.3  ·  System audio stays in memory. No microphone, recordings or uploads."/>
+     <Button Click="NoticesClick" Content="Third-party notices" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+ </DockPanel>
+</Window>
+
+
+
+
+
+

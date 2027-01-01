@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DualWave.App/DualWave.App.csproj" />
+    <Project Path="src/DualWave.Core/DualWave.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DualWave.Windows.Checks/DualWave.Windows.Checks.csproj" />
+    <Project Path="tests/DualWave.Core.Checks/DualWave.Core.Checks.csproj" />
+  </Folder>
+</Solution>
+

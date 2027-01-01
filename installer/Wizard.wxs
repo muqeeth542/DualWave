@@ -1,0 +1,118 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="DualWave" Manufacturer="DualWave" Version="0.3.0"
+           UpgradeCode="525F8B17-38BD-44F6-9C58-11A7490F7740" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade Schedule="afterInstallInitialize" AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of DualWave is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <Icon Id="DualWave.ico" SourceFile="src\DualWave.App\DualWave.ico" />
+    <Property Id="ARPPRODUCTICON" Value="DualWave.ico" />
+    <Property Id="EXISTINGPORTABLEINSTALL" Secure="yes">
+      <DirectorySearch Id="ExistingDirectory" Path="[LocalAppDataFolder]Programs\DualWave\0.3" Depth="0">
+        <FileSearch Id="ExistingFile" Name="DualWave.exe" />
+      </DirectorySearch>
+    </Property>
+    <Launch Condition="Installed OR NOT EXISTINGPORTABLEINSTALL OR WIX_UPGRADE_DETECTED"
+            Message="DualWave 0.3 already exists in your local Programs folder. Remove the previous manual installation before running setup." />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="ProductDirectory" Name="DualWave">
+          <Directory Id="INSTALLFOLDER" Name="0.3">
+            <Component Id="Application" Guid="36BC26EE-3485-4185-89E0-82BD027785B7">
+              <RegistryValue Root="HKCU" Key="Software\DualWave\Installer\0.3" Name="Path" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+              <File Id="DualWaveExe" Source="$(var.AppExe)" Name="DualWave.exe" />
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="DualWave 0.3"
+                        Description="DualWave 0.3 audio sharing" Target="[#DualWaveExe]" WorkingDirectory="INSTALLFOLDER" Icon="DualWave.ico" />
+              <RemoveFolder Id="ProductDirectory" Directory="ProductDirectory" On="uninstall" />
+              <RemoveFolder Id="VersionDirectory" Directory="INSTALLFOLDER" On="uninstall" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopLink" Guid="3FB0AF90-D3DB-4BA6-9F45-FD3002A6CF16" Condition="DESKTOPLINK OR (Installed AND HADLINK)" Transitive="yes">
+        <Shortcut Id="DesktopShortcut" Name="DualWave 0.3" Description="DualWave 0.3 audio sharing" Target="[#DualWaveExe]" WorkingDirectory="INSTALLFOLDER" Icon="DualWave.ico" />
+        <RegistryValue Root="HKCU" Key="Software\DualWave\Installer\0.3" Name="Desktop" Type="string" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <Property Id="DESKTOPLINK" Secure="yes" />
+    <Property Id="HADLINK" Secure="yes">
+      <RegistrySearch Id="ReadDesktop" Root="HKCU" Key="Software\DualWave\Installer\0.3" Name="Desktop" Type="raw" />
+    </Property>
+    <Binary Id="Wave" SourceFile="$(var.Banner)" />
+    <CustomAction Id="OpenDualWave" FileRef="DualWaveExe" ExeCommand="" Execute="immediate" Return="asyncNoWait" />
+    <Property Id="DefaultUIFont" Value="Body" />
+    <UI>
+      <TextStyle Id="Body" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="Title" FaceName="Segoe UI Semibold" Size="15" Red="24" Green="34" Blue="77" />
+      <TextStyle Id="Note" FaceName="Segoe UI" Size="9" Red="62" Green="77" Blue="103" />
+      <Dialog Id="Welcome" Width="410" Height="286" Title="DualWave Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="410" Height="86" Text="Wave" TabSkip="yes" />
+        <Control Id="Heading" Type="Text" X="23" Y="101" Width="370" Height="25" Text="{\Title}Share audio with two devices" />
+        <Control Id="Info" Type="Text" X="24" Y="135" Width="365" Height="35" Text="Install DualWave for your Windows account and open it from Start. No extra audio drivers are needed." />
+        <Control Id="Desktop" Type="CheckBox" X="24" Y="178" Width="350" Height="17" Property="DESKTOPLINK" CheckBoxValue="1" Text="Create a &amp;desktop shortcut" />
+        <Control Id="Hint" Type="Text" X="24" Y="208" Width="365" Height="22" Text="{\Note}Close DualWave before installing. Your saved presets will be kept." />
+        <Control Id="Line" Type="Line" X="0" Y="237" Width="410" Height="1" />
+        <Control Id="Install" Type="PushButton" X="226" Y="249" Width="86" Height="24" Default="yes" Text="&amp;Install">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="320" Y="249" Width="68" Height="24" Cancel="yes" Text="Cancel">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <Dialog Id="Maintain" Width="410" Height="286" Title="DualWave Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="410" Height="86" Text="Wave" TabSkip="yes" />
+        <Control Id="Heading" Type="Text" X="23" Y="101" Width="370" Height="25" Text="{\Title}Manage DualWave" />
+        <Control Id="Info" Type="Text" X="24" Y="135" Width="365" Height="36" Text="Close DualWave, then repair the installation or remove the app. Saved presets will stay on this computer." />
+        <Control Id="Line" Type="Line" X="0" Y="237" Width="410" Height="1" />
+        <Control Id="Repair" Type="PushButton" X="140" Y="249" Width="82" Height="24" Text="&amp;Repair">
+          <Publish Property="REINSTALLMODE" Value="amus" Order="1" />
+          <Publish Property="REINSTALL" Value="ALL" Order="2" />
+          <Publish Event="EndDialog" Value="Return" Order="3" />
+        </Control>
+        <Control Id="Remove" Type="PushButton" X="230" Y="249" Width="82" Height="24" Text="Re&amp;move">
+          <Publish Property="REMOVE" Value="ALL" Order="1" />
+          <Publish Event="EndDialog" Value="Return" Order="2" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="320" Y="249" Width="68" Height="24" Default="yes" Cancel="yes" Text="Cancel">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <Dialog Id="Progress" Width="410" Height="286" Title="DualWave Setup" Modeless="yes">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="410" Height="86" Text="Wave" TabSkip="yes" />
+        <Control Id="Title" TabSkip="no" Type="Text" X="23" Y="106" Width="364" Height="25" Text="{\Title}Applying changes" />
+        <Control Id="Action" Type="Text" X="24" Y="146" Width="360" Height="25" Text="Windows Installer is updating the application files and shortcuts." />
+        <Control Id="Bar" Type="ProgressBar" X="24" Y="179" Width="362" Height="12" ProgressBlocks="yes">
+          <Subscribe Event="SetProgress" Attribute="Progress" />
+        </Control>
+        <Control Id="Hint" Type="Text" X="24" Y="209" Width="360" Height="20" Text="{\Note}Please leave this window open until setup finishes." />
+      </Dialog>
+      <Dialog Id="Complete" Width="410" Height="286" Title="DualWave Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="410" Height="86" Text="Wave" TabSkip="yes" />
+        <Control Id="Heading" Type="Text" X="23" Y="101" Width="365" Height="25" Text="{\Title}DualWave is ready" HideCondition="REMOVE=&quot;ALL&quot;" />
+        <Control Id="Info" Type="Text" X="24" Y="141" Width="362" Height="55" Text="Connect both devices. Choose your default Windows output as device A and a different output as device B, then select Start sharing." HideCondition="REMOVE=&quot;ALL&quot;" />
+        <Control Id="Removed" Type="Text" X="23" Y="101" Width="365" Height="26" Text="{\Title}DualWave has been removed" Hidden="yes" ShowCondition="REMOVE=&quot;ALL&quot;" />
+        <Control Id="Line" Type="Line" X="0" Y="237" Width="410" Height="1" />
+        <Control Id="Close" Type="PushButton" X="175" Y="249" Width="77" Height="24" Default="yes" Cancel="yes" Text="&amp;Close">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Launch" Type="PushButton" X="260" Y="249" Width="128" Height="24" Text="&amp;Launch DualWave" HideCondition="REMOVE=&quot;ALL&quot;">
+          <Publish Event="DoAction" Value="OpenDualWave" Order="1" Condition="NOT REMOVE" />
+          <Publish Event="EndDialog" Value="Return" Order="2" />
+        </Control>
+      </Dialog>
+    </UI>
+    <InstallUISequence>
+      <Show Dialog="Welcome" After="CostFinalize" Condition="NOT Installed" />
+      <Show Dialog="Maintain" After="Welcome" Condition="Installed AND NOT REMOVE AND NOT REINSTALL" />
+      <Show Dialog="Progress" Before="ExecuteAction" />
+      <Show Dialog="Complete" OnExit="success" />
+    </InstallUISequence>
+    <Feature Id="Main" Title="DualWave" Level="1">
+      <ComponentRef Id="Application" />
+      <ComponentRef Id="DesktopLink" />
+    </Feature>
+  </Package>
+</Wix>
+
+
+

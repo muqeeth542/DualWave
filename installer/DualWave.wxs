@@ -1,0 +1,36 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="DualWave" Manufacturer="DualWave" Version="0.3.0"
+           UpgradeCode="525F8B17-38BD-44F6-9C58-11A7490F7740" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of DualWave is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <Icon Id="DualWave.ico" SourceFile="src\DualWave.App\DualWave.ico" />
+    <Property Id="ARPPRODUCTICON" Value="DualWave.ico" />
+    <Property Id="EXISTINGPORTABLEINSTALL" Secure="yes">
+      <DirectorySearch Id="ExistingDirectory" Path="[LocalAppDataFolder]Programs\DualWave\0.3" Depth="0">
+        <FileSearch Id="ExistingFile" Name="DualWave.exe" />
+      </DirectorySearch>
+    </Property>
+    <Launch Condition="Installed OR NOT EXISTINGPORTABLEINSTALL OR WIX_UPGRADE_DETECTED"
+            Message="DualWave 0.3 already exists in your local Programs folder. Remove the previous manual installation before running setup." />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="ProductDirectory" Name="DualWave">
+          <Directory Id="INSTALLFOLDER" Name="0.3">
+            <Component Id="Application" Guid="36BC26EE-3485-4185-89E0-82BD027785B7">
+              <RegistryValue Root="HKCU" Key="Software\DualWave\Installer\0.3" Name="Path" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+              <File Id="DualWaveExe" Source="$(var.AppExe)" Name="DualWave.exe" />
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="DualWave 0.3"
+                        Description="DualWave 0.3 audio sharing" Target="[#DualWaveExe]" WorkingDirectory="INSTALLFOLDER" Icon="DualWave.ico" />
+              <RemoveFolder Id="ProductDirectory" Directory="ProductDirectory" On="uninstall" />
+              <RemoveFolder Id="VersionDirectory" Directory="INSTALLFOLDER" On="uninstall" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main" Title="DualWave" Level="1">
+      <ComponentRef Id="Application" />
+    </Feature>
+  </Package>
+</Wix>
+
