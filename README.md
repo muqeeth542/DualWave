@@ -1,5 +1,11 @@
 # DualWave 0.3 for Windows x64
 
+[![Windows build](https://github.com/muqeeth542/DualWave/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/muqeeth542/DualWave/actions/workflows/windows.yml)
+[![Latest release](https://img.shields.io/github/v/release/muqeeth542/DualWave)](https://github.com/muqeeth542/DualWave/releases/latest)
+[![MIT License](https://img.shields.io/badge/License-MIT-238636)](LICENSE)
+![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+
 DualWave mirrors Windows system audio to a second output so two people can listen together. It uses WASAPI loopback and needs no extra audio driver. Bluetooth timing varies by device.
 
 [Download the setup wizard](https://github.com/muqeeth542/DualWave/releases/download/v0.3.0/DualWave-Setup.msi) · [Download the portable EXE](https://github.com/muqeeth542/DualWave/releases/download/v0.3.0/DualWave.exe) · [Release notes and checksums](https://github.com/muqeeth542/DualWave/releases/tag/v0.3.0)
@@ -75,3 +81,21 @@ The adaptive controller estimates queue error once per second, filters jitter, a
 Disconnects, Bluetooth microphone use, exclusive audio, protected content and radio congestion can affect playback. The Troubleshooting page links to Windows Sound and Bluetooth settings. No settings are changed by opening these links.
 
 See [v0.3 test results and build commands](docs/test-results-v0.3.md). Earlier files in docs describe past milestones and plans.
+
+## Code signing policy
+
+DualWave v0.3.0 is unsigned. The project is seeking free code signing for the portable EXE and wizard MSI. The following attribution applies only to future releases signed through the program.
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org/).
+
+[muqeeth542](https://github.com/muqeeth542) is the project maintainer, committer, reviewer and signing approver. Contributions from others require maintainer review. Signing requires explicit maintainer approval for a build traced to reviewed source. Pull requests cannot sign or publish releases. Project members must use multi-factor authentication for GitHub and SignPath.
+
+The [Windows workflow](.github/workflows/windows.yml) runs automated checks and builds unsigned packages. For signed releases, the project will sign the standalone EXE first, package that signed executable in the MSI, then sign the MSI and publish checksums for the final downloads.
+
+## Privacy
+
+DualWave processes system audio in memory. It does not record audio to disk, use the microphone, send telemetry or upload audio. Preferences and device presets are stored locally. The app does not transmit information to other networked systems unless explicitly requested by the user or installer operator.
+
+## License
+
+DualWave is available under the [MIT License](LICENSE). Third-party dependencies retain their [own licenses and notices](src/DualWave.App/Notices).
