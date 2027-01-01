@@ -1,0 +1,56 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build
+        run: dotnet build DualWave.slnx -c Release
+      - name: Run core checks
+        run: dotnet run --project tests/DualWave.Core.Checks -c Release --no-build
+      - name: Run Windows checks without audio hardware
+        run: dotnet run --project tests/DualWave.Windows.Checks -c Release --no-build
+      - name: Publish standalone x64 application
+        run: dotnet publish src/DualWave.App -c Release -p:PublishProfile=Standalone -p:DebugType=None -p:DebugSymbols=false -o artifacts/portable
+      - name: Install WiX
+        run: dotnet tool install wix --version 4.0.6 --tool-path artifacts/tools
+      - name: Build branded MSI
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: ./installer/Build-Wizard.ps1 -Wix ./artifacts/tools/wix.exe
+      - name: Prepare unsigned packages and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory artifacts/packages | Out-Null
+          Copy-Item artifacts/portable/DualWave.exe,artifacts/wizard/DualWave-Setup.msi artifacts/packages
+          Set-Location artifacts/packages
+          Get-FileHash -Algorithm SHA256 DualWave.exe,DualWave-Setup.msi |
+            ForEach-Object { '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } |
+            Set-Content SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DualWave-windows-x64-unsigned
+          path: artifacts/packages/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
